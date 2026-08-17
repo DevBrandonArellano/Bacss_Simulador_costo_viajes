@@ -1,0 +1,17 @@
+# Python / Django
+__pycache__/
+*.pyc
+.pytest_cache/
+*.sqlite3
+backend/staticfiles/
+backend/.env
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
