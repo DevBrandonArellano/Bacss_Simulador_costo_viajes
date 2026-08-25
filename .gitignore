@@ -33,6 +33,16 @@ frontend/.env
 *.log
 npm-debug.log*
 
+# Secrets / keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Claude Code local-only files
+.claude/settings.local.json
+.claude/worktrees/
+
 # Editors / OS
 .vscode/
 .idea/
