@@ -94,3 +94,22 @@ class BreakEvenResult:
     cost_per_km_b: Decimal
     savings_per_km: Decimal
     breakeven_km: Decimal | None
+
+
+@dataclass(frozen=True)
+class ScenarioVariantResult:
+    """One tier (optimistic/normal/pessimistic) of a spend scenario
+    (section 57-58)."""
+
+    distance_km: Decimal
+    fuel_required: Decimal
+    fuel_cost: Decimal
+    maintenance_cost: Decimal
+    total_cost: Decimal
+
+
+@dataclass(frozen=True)
+class ScenarioRangeResult:
+    optimistic: ScenarioVariantResult
+    normal: ScenarioVariantResult
+    pessimistic: ScenarioVariantResult

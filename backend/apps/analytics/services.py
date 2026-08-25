@@ -16,6 +16,7 @@ from engine.projection import (
     calculate_monthly_projection,
     calculate_projection_from_frequency,
 )
+from engine.scenarios import ScenarioVariantResult, calculate_scenario_range
 from engine.trip import calculate_trip_cost
 from engine.types import TripDistance, TripInput
 
@@ -217,4 +218,61 @@ def vehicle_break_even(user, vehicle_a_spec: dict, vehicle_b_spec: dict, price_d
         "price_difference": str(price_difference),
         "savings_per_km": str(result.savings_per_km),
         "breakeven_km": str(result.breakeven_km) if result.breakeven_km is not None else None,
+    }
+
+
+def _resolve_monthly_distance(spec: dict) -> Decimal:
+    """Same flat-vs-frequency choice as `vehicle_projection` above, kept
+    separate to avoid touching that function's already-tested behavior;
+    mirrors the round-trip multiplier in `engine.types.TripDistance.total_km`
+    / `engine.projection.calculate_projection_from_frequency`."""
+    if spec.get("distance_km_per_month") is not None:
+        return spec["distance_km_per_month"]
+    multiplier = Decimal(2) if spec["round_trip"] else Decimal(1)
+    return spec["one_way_km"] * multiplier * Decimal(spec["occurrences_per_month"])
+
+
+def _serialize_scenario_variant(variant: ScenarioVariantResult) -> dict:
+    return {
+        "distance_km": str(variant.distance_km),
+        "fuel_required": str(variant.fuel_required),
+        "fuel_cost": str(variant.fuel_cost),
+        "maintenance_cost": str(variant.maintenance_cost),
+        "total_cost": str(variant.total_cost),
+    }
+
+
+def vehicle_scenario_range(user, spec: dict) -> dict:
+    """Optimistic / normal / pessimistic monthly spend range for one vehicle
+    (section 57-58), reusing the same distance and fuel-profile resolution
+    as `vehicle_projection`."""
+    from apps.maintenance.services import maintenance_cost_per_km as _computed_maintenance_cost_per_km
+    from apps.vehicles.services import resolve_fuel_profile
+
+    vehicle = _get_owned_vehicle(user, spec["vehicle_id"])
+    profile, *_ = resolve_fuel_profile(user, vehicle, spec)
+    distance_km_per_month = _resolve_monthly_distance(spec)
+
+    maintenance_override = spec.get("maintenance_cost_per_km")
+    if maintenance_override is not None:
+        maintenance_cost_per_km = maintenance_override
+    else:
+        computed = _computed_maintenance_cost_per_km(vehicle)["cost_per_km"]
+        maintenance_cost_per_km = Decimal(computed) if computed is not None else Decimal("0")
+
+    result = calculate_scenario_range(
+        distance_km_per_month=distance_km_per_month,
+        consumption=profile.consumption,
+        price_per_unit=profile.price_per_unit,
+        maintenance_cost_per_km=maintenance_cost_per_km,
+    )
+
+    return {
+        "vehicle_id": vehicle.id,
+        "vehicle_name": vehicle.name,
+        "distance_km_per_month": str(distance_km_per_month),
+        "maintenance_cost_per_km": str(maintenance_cost_per_km),
+        "optimistic": _serialize_scenario_variant(result.optimistic),
+        "normal": _serialize_scenario_variant(result.normal),
+        "pessimistic": _serialize_scenario_variant(result.pessimistic),
     }

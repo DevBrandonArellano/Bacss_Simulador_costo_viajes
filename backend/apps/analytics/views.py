@@ -3,7 +3,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import services
-from .serializers import BreakEvenRequestSerializer, ProjectionRequestSerializer
+from .serializers import (
+    BreakEvenRequestSerializer,
+    ProjectionRequestSerializer,
+    ScenarioRequestSerializer,
+)
 
 
 class DashboardView(APIView):
@@ -42,3 +46,10 @@ class BreakEvenView(APIView):
             request.user, data["vehicle_a"], data["vehicle_b"], data["price_difference"]
         )
         return Response(result)
+
+
+class ScenarioView(APIView):
+    def post(self, request):
+        serializer = ScenarioRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(services.vehicle_scenario_range(request.user, serializer.validated_data))

@@ -34,6 +34,11 @@ const VehicleOwnershipPage = lazy(() =>
     default: m.VehicleOwnershipPage,
   }))
 );
+const VehicleConsumptionPage = lazy(() =>
+  import("./features/vehicles/VehicleConsumptionPage").then((m) => ({
+    default: m.VehicleConsumptionPage,
+  }))
+);
 const VehiclesPage = lazy(() =>
   import("./features/vehicles/VehiclesPage").then((m) => ({ default: m.VehiclesPage }))
 );
@@ -119,6 +124,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <VehicleOwnershipPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/vehicles/:vehicleId/consumption"
+              element={
+                <ProtectedRoute>
+                  <VehicleConsumptionPage />
                 </ProtectedRoute>
               }
             />

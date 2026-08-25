@@ -6,6 +6,8 @@ import type {
   MonthlyHistoryEntry,
   ProjectionInputPayload,
   ProjectionResult,
+  ScenarioInputPayload,
+  ScenarioResult,
   VehicleCostEntry,
 } from "./types";
 
@@ -33,5 +35,10 @@ export async function getProjection(payload: ProjectionInputPayload): Promise<Pr
 
 export async function getBreakEven(payload: BreakEvenPayload): Promise<BreakEvenResult> {
   const { data } = await apiClient.post<BreakEvenResult>("/analytics/breakeven/", payload);
+  return data;
+}
+
+export async function getScenarios(payload: ScenarioInputPayload): Promise<ScenarioResult> {
+  const { data } = await apiClient.post<ScenarioResult>("/analytics/scenarios/", payload);
   return data;
 }

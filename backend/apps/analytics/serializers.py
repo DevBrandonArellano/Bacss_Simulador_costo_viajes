@@ -27,6 +27,17 @@ class ProjectionRequestSerializer(TripVehicleInputSerializer):
         return attrs
 
 
+class ScenarioRequestSerializer(ProjectionRequestSerializer):
+    """Same vehicle + distance inputs as ProjectionRequestSerializer plus an
+    optional explicit maintenance cost/km override (section 57-58). When
+    omitted, the vehicle's own computed real cost/km is used (section 36) —
+    falling back to 0 if the vehicle has no maintenance history yet."""
+
+    maintenance_cost_per_km = serializers.DecimalField(
+        max_digits=10, decimal_places=4, required=False, allow_null=True, default=None
+    )
+
+
 class BreakEvenRequestSerializer(serializers.Serializer):
     vehicle_a = TripVehicleInputSerializer()
     vehicle_b = TripVehicleInputSerializer()

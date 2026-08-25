@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getErrorMessage } from "../../api/errors";
+import * as fuelApi from "../../api/fuel";
 import * as fuelLogsApi from "../../api/fuelLogs";
 import * as vehiclesApi from "../../api/vehicles";
-import type { FuelLog, Vehicle } from "../../api/types";
+import type { FuelLog, FuelType, Vehicle } from "../../api/types";
+import { CONSUMPTION_UNIT_LABELS, findFuelType, isElectric } from "../vehicles/consumptionUnits";
 
 export function FuelLogsPage() {
   const { vehicleId } = useParams<{ vehicleId: string }>();
   const id = Number(vehicleId);
 
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [fuelTypes, setFuelTypes] = useState<FuelType[]>([]);
   const [logs, setLogs] = useState<FuelLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -26,11 +29,13 @@ export function FuelLogsPage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const [vehicleData, logsData] = await Promise.all([
+      const [vehicleData, fuelTypesData, logsData] = await Promise.all([
         vehiclesApi.getVehicle(id),
+        fuelApi.listFuelTypes(),
         fuelLogsApi.listFuelLogs(id),
       ]);
       setVehicle(vehicleData);
+      setFuelTypes(fuelTypesData);
       setLogs(logsData);
     } catch (err) {
       setLoadError(getErrorMessage(err, "No se pudo cargar la información del vehículo."));
@@ -47,6 +52,11 @@ export function FuelLogsPage() {
   const realConsumption = vehicle?.consumptions.find(
     (c) => c.source === "real" && c.is_computed
   );
+  const fuelType = findFuelType(fuelTypes, vehicle?.fuel_type);
+  const electric = isElectric(fuelType?.energy_type);
+  const amountLabel = electric ? "kWh cargados" : "Litros";
+  const priceLabel = electric ? "Precio por kWh" : "Precio por litro";
+  const amountUnit = electric ? "kWh" : "L";
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -100,11 +110,24 @@ export function FuelLogsPage() {
       <p>
         <Link to="/vehicles">← Volver a mis vehículos</Link>
       </p>
-      <h1>Cargas de combustible — {vehicle?.name}</h1>
+      <h1>
+        {electric ? "Cargas de electricidad" : "Cargas de combustible"} — {vehicle?.name}
+        {electric && <span className="energy-badge">Eléctrico</span>}
+      </h1>
+      {fuelType?.energy_type === "hybrid" && (
+        <p>
+          Vehículo híbrido: este historial registra las cargas de combustible líquido. Para
+          registrar consumo eléctrico (si es un híbrido enchufable), usa{" "}
+          <Link to={`/vehicles/${id}/consumption`}>Consumo</Link>.
+        </p>
+      )}
 
       {realConsumption && (
         <p>
-          Consumo real calculado: <strong>{realConsumption.value} km/L</strong>
+          Consumo real calculado:{" "}
+          <strong>
+            {realConsumption.value} {CONSUMPTION_UNIT_LABELS[realConsumption.unit]}
+          </strong>
         </p>
       )}
 
@@ -122,7 +145,7 @@ export function FuelLogsPage() {
           />
         </label>
         <label>
-          Litros
+          {amountLabel}
           <input
             type="number"
             step="0.001"
@@ -133,7 +156,7 @@ export function FuelLogsPage() {
           />
         </label>
         <label>
-          Precio por litro
+          {priceLabel}
           <input
             type="number"
             step="0.0001"
@@ -149,7 +172,7 @@ export function FuelLogsPage() {
             checked={fullTank}
             onChange={(e) => setFullTank(e.target.checked)}
           />
-          Tanque lleno
+          {electric ? "Carga completa (100%)" : "Tanque lleno"}
         </label>
         {error && <p role="alert">{error}</p>}
         <button type="submit" disabled={submitting}>
@@ -164,8 +187,12 @@ export function FuelLogsPage() {
         <ul>
           {logs.map((log) => (
             <li key={log.id}>
-              {log.date} — {log.odometer_km} km, {log.liters} L (${log.total_cost}){" "}
-              {log.full_tank ? "· tanque lleno" : "· parcial"}
+              {log.date} — {log.odometer_km} km, {log.liters} {amountUnit} (${log.total_cost}){" "}
+              {log.full_tank
+                ? electric
+                  ? "· carga completa"
+                  : "· tanque lleno"
+                : "· parcial"}
               <button type="button" onClick={() => void handleDelete(log.id)}>
                 Eliminar
               </button>

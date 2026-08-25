@@ -61,6 +61,13 @@ export interface VehicleConsumption {
   created_at: string;
 }
 
+export interface VehicleConsumptionPayload {
+  source?: "official" | "real" | "custom";
+  scenario?: "urban" | "highway" | "mixed" | "";
+  unit: VehicleConsumption["unit"];
+  value: string;
+}
+
 export interface FuelLog {
   id: number;
   date: string;
@@ -377,4 +384,26 @@ export interface BreakEvenResult {
   price_difference: string;
   savings_per_km: string;
   breakeven_km: string | null;
+}
+
+export interface ScenarioInputPayload extends ProjectionInputPayload {
+  maintenance_cost_per_km?: string | null;
+}
+
+export interface ScenarioVariant {
+  distance_km: string;
+  fuel_required: string;
+  fuel_cost: string;
+  maintenance_cost: string;
+  total_cost: string;
+}
+
+export interface ScenarioResult {
+  vehicle_id: number;
+  vehicle_name: string;
+  distance_km_per_month: string;
+  maintenance_cost_per_km: string;
+  optimistic: ScenarioVariant;
+  normal: ScenarioVariant;
+  pessimistic: ScenarioVariant;
 }

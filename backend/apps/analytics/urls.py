@@ -6,6 +6,7 @@ from .views import (
     DashboardView,
     MonthlyHistoryView,
     ProjectionView,
+    ScenarioView,
 )
 
 urlpatterns = [
@@ -18,4 +19,5 @@ urlpatterns = [
     path("analytics/by-vehicle/", CostByVehicleView.as_view(), name="analytics-by-vehicle"),
     path("analytics/projection/", ProjectionView.as_view(), name="analytics-projection"),
     path("analytics/breakeven/", BreakEvenView.as_view(), name="analytics-breakeven"),
+    path("analytics/scenarios/", ScenarioView.as_view(), name="analytics-scenarios"),
 ]
