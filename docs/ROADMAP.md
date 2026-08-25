@@ -60,7 +60,7 @@ esté instalado). Sirve como red de seguridad rápida durante desarrollo, no com
 | 25 | Comparador avanzado (perfil de uso, ciudad/carretera) | ⬜ No iniciado |
 | 26 | TCO (costo total de propiedad) | ✅ Hecho (app `ownership`: `Insurance`, `Tax`, `DepreciationRecord` + `GET /api/vehicles/<id>/tco/?annual_km=`) |
 | 27 | Vehículos eléctricos/híbridos | ✅ Hecho — `FuelType.energy_type` (ya existía) expuesto en el flujo de creación/gestión de consumo del vehículo; `km_per_kwh`/`kwh_per_100km` seleccionables con claridad |
-| 28 | Exportaciones (CSV/Excel/PDF) | ⬜ No iniciado (app `reports` es stub vacío) |
+| 28 | Exportaciones (CSV/Excel/PDF) | 🟡 CSV y Excel hechos (`GET /api/reports/trips/export/?export_format=csv\|xlsx`); PDF deliberadamente sin implementar (ver nota de la sesión 2026-08-25) |
 | 29 | Optimización | ⬜ No iniciado |
 | 30 | Producción | 🟡 Parcial (`docker-compose.yml`, `Dockerfile`, `nginx/` existen; falta HTTPS, backups, revisión de seguridad) |
 
@@ -274,8 +274,38 @@ Lo que queda **no** es "seguir el MVP" sino decidir el orden de las fases avanza
 
 Cada fase de esta lista se trabajará como un plan independiente (spec + tareas TDD paso a paso) cuando la abordemos, siguiendo el principio de la sección 99 del documento original: una fase a la vez, con tests, sin avanzar si hay errores.
 
+### Sesión 2026-08-25 — Fase 28 (CSV), auditoría de hardcodeos/mocks y hardening de settings
+
+**Fase 28 (CSV + Excel):** `apps/reports/services.py::trip_export_rows` (filas puras, sin
+renderizar) alimenta tanto `render_trips_csv` como `render_trips_xlsx` (`openpyxl`, nuevo
+dependency — PDF se dejó fuera a propósito: `reportlab`/`weasyprint` pesan bastante más para un
+caso de uso menor, imprimir bonito en vez de manejar datos). Un solo endpoint,
+`GET /api/reports/trips/export/?export_format=csv|xlsx` (`TripsExportView`), scoped a
+`request.user` igual que `TripViewSet`. **Nota técnica real encontrada esta sesión:** el parámetro
+se llama `export_format`, no `format` — DRF reserva `?format=` para su propia negociación de
+contenido (`URL_FORMAT_OVERRIDE`), y usarlo devolvía 404 para cualquier valor sin renderer
+registrado (p.ej. "csv") antes de que la vista llegara a ejecutarse. Se extrajo
+`apps.trips.services.compute_direct_cost` (antes vivía inline en `TripSerializer.get_direct_cost`)
+para que el export y la API nunca calculen el costo directo de forma distinta. Frontend: botones
+"Exportar a CSV"/"Exportar a Excel" en `TripsListPage` (descarga vía blob URL, mismo patrón de
+`getErrorMessage`/`actionError` que el resto de la página). 9 tests backend nuevos (167/167 en
+verde contra Postgres real), `tsc -b`/`oxlint`/`vite build` limpios.
+
+**Hardening real de seguridad (auditoría "nada hardcodeado/mockeado" pedida por el usuario):**
+`SECRET_KEY` caía a `insecure-dev-key-change-me` en producción si `DJANGO_SECRET_KEY` faltaba —
+peor aún, ni siquiera detectaba si alguien copiaba el placeholder de `.env.example`
+(`change-me-in-production`) tal cual a un `.env` real. Ahora `config/settings.py` falla al
+arrancar (`ImproperlyConfigured`) si `DEBUG=False` y el secreto sigue siendo cualquiera de esos
+dos valores conocidos. Verificado con Postgres real: falla sin la variable, falla con el
+placeholder, funciona con un secreto real, dev sigue funcionando sin configurar nada. También se
+limpiaron dos comentarios obsoletos (decisión de auth "pendiente" que ya estaba tomada hace
+tiempo, y un docstring que describía el settings.py como "esqueleto de Fase 4").
+
 ## Decisiones pendientes antes de programar la siguiente fase
 
+- **Despliegue en Vercel:** investigado el 2026-08-25, ver [`docs/despliegue-vercel.md`](despliegue-vercel.md) —
+  es viable sin reescribir lógica de negocio (a diferencia de proyectos con Celery), pero falta decidir
+  proveedor de Postgres (Neon/Supabase) y crear las credenciales antes de configurar el despliegue real.
 - **Fase 24:** qué proveedor de rutas/mapas usar (OpenStreetMap/Nominatim es gratuito pero con límites de uso, Mapbox y Google Maps requieren API key y tienen costo) — impacta si esta fase se puede completar sin gestionar credenciales nuevas.
 - Confirmar el orden real deseado entre 24/25/28/29/30, o si prefiere otro criterio (p. ej. "lo que más valor da al usuario final primero").
 - Confirmar si `comparisons`, `costs`, `core`, `integrations` (apps stub) tienen un propósito ya decidido o si su contenido se definirá fase por fase — `costs` e `integrations` ya tienen contenido real (`TripAdditionalCost`, `route_providers.py`); `comparisons` y `core` siguen vacíos.

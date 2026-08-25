@@ -106,6 +106,8 @@ export function TripsListPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -143,6 +145,28 @@ export function TripsListPage() {
     }
   };
 
+  const handleExport = async (format: tripsApi.TripExportFormat) => {
+    setExportError(null);
+    setExporting(true);
+    try {
+      const blob = await tripsApi.exportTrips(format);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `viajes.${format}`;
+      // Requerido en Firefox: un <a> nunca insertado en el DOM no dispara
+      // click() de forma confiable en todos los navegadores.
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportError(getErrorMessage(err, "No se pudo exportar el historial de viajes."));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const startEditing = (trip: Trip) => {
     setEditingId(trip.id);
     setEditingName(trip.name);
@@ -170,6 +194,16 @@ export function TripsListPage() {
         <Link to="/">← Volver</Link>
       </p>
       <h1>Historial de viajes</h1>
+
+      <p>
+        <button type="button" onClick={() => void handleExport("csv")} disabled={exporting || trips.length === 0}>
+          {exporting ? "Exportando..." : "Exportar a CSV"}
+        </button>{" "}
+        <button type="button" onClick={() => void handleExport("xlsx")} disabled={exporting || trips.length === 0}>
+          {exporting ? "Exportando..." : "Exportar a Excel"}
+        </button>
+      </p>
+      {exportError && <p role="alert">{exportError}</p>}
 
       {actionError && <p role="alert">{actionError}</p>}
 

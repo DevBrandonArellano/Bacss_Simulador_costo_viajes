@@ -71,19 +71,9 @@ class TripSerializer(serializers.ModelSerializer):
         return str(results[-1].fuel_cost - results[0].fuel_cost)
 
     def get_direct_cost(self, trip):
-        """Fuel cost of the selected vehicle plus tolls/parking/other
-        (section 34) — the "costo directo del viaje"."""
-        from decimal import Decimal
+        from .services import compute_direct_cost
 
-        from engine.precision import quantize_money
-
-        selected_result = next(
-            (r for r in trip.vehicle_results.all() if r.vehicle_id == trip.selected_vehicle_id),
-            None,
-        )
-        fuel_cost = selected_result.fuel_cost if selected_result else Decimal("0")
-        extra = sum((c.amount for c in trip.additional_costs.all()), Decimal("0"))
-        return str(quantize_money(fuel_cost + extra))
+        return str(compute_direct_cost(trip))
 
 
 class TripVehicleInputSerializer(serializers.Serializer):

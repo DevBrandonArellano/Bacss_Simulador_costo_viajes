@@ -1,13 +1,10 @@
 """
 Django settings for the Plataforma de Costos de Viaje project.
-
-This is a FASE 4 skeleton: project wiring, installed apps, database and
-REST framework configuration. Business logic/models are added app by app
-in later phases (section 99 — incremental development).
 """
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -16,8 +13,25 @@ env = environ.Env(
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
-SECRET_KEY = env("DJANGO_SECRET_KEY", default="insecure-dev-key-change-me")
 DEBUG = env("DJANGO_DEBUG", default=True)
+
+# El fallback inseguro solo es aceptable en desarrollo (DEBUG=True). En
+# producción, si `DJANGO_SECRET_KEY` falta del entorno (o todavía tiene el
+# valor de plantilla de `.env.example`), el arranque debe fallar en vez de
+# correr silenciosamente con una clave conocida de antemano por cualquiera
+# que lea el código fuente o el propio `.env.example` (compromete firma de
+# sesiones, tokens de reseteo de contraseña y CSRF). Solo comprobar que la
+# variable "existe" no alcanza: `.env.example` ya le da un valor no vacío
+# (`change-me-in-production`) que alguien puede copiar tal cual a un `.env`
+# real sin darse cuenta de que sigue siendo el placeholder.
+_KNOWN_INSECURE_SECRET_KEYS = {"insecure-dev-key-change-me", "change-me-in-production"}
+SECRET_KEY = env("DJANGO_SECRET_KEY", default="insecure-dev-key-change-me")
+if not DEBUG and SECRET_KEY in _KNOWN_INSECURE_SECRET_KEYS:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY sigue en su valor de plantilla — configúrala con un secreto real "
+        "antes de correr con DJANGO_DEBUG=False."
+    )
+
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 INSTALLED_APPS = [
@@ -119,9 +133,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 25,
 }
-
-# Section 89/decision pendiente: JWT vs session+cookie auth is decided in
-# FASE 5 (Usuarios). SessionAuthentication above is a placeholder.
 
 CORS_ALLOWED_ORIGINS = env.list(
     "CORS_ALLOWED_ORIGINS",

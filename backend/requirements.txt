@@ -4,3 +4,8 @@ django-environ>=0.11
 django-cors-headers>=4.4
 psycopg2-binary>=2.9
 gunicorn>=22.0
+# Solo para exportar a XLSX (Fase 28) — puro Python, sin dependencias de
+# sistema. PDF queda deliberadamente sin implementar por ahora: las
+# librerías reales (reportlab, weasyprint) pesan bastante más para un caso
+# de uso más chico (impresión bonita, no manejo de datos como CSV/XLSX).
+openpyxl>=3.1

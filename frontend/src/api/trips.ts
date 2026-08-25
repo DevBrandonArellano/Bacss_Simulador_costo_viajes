@@ -27,3 +27,13 @@ export async function duplicateTrip(id: number): Promise<Trip> {
 export async function deleteTrip(id: number): Promise<void> {
   await apiClient.delete(`/trips/${id}/`);
 }
+
+export type TripExportFormat = "csv" | "xlsx";
+
+export async function exportTrips(format: TripExportFormat): Promise<Blob> {
+  const { data } = await apiClient.get("/reports/trips/export/", {
+    params: { export_format: format },
+    responseType: "blob",
+  });
+  return data;
+}
