@@ -55,7 +55,7 @@ def create_trip_with_results(owner, trip_data, vehicles_specs) -> Trip:
     resolved = []
     for spec in vehicles_specs:
         vehicle = vehicles_by_id[spec["vehicle_id"]]
-        profile, fuel_price, source, value, unit = resolve_fuel_profile(owner, vehicle, spec)
+        profile, fuel_price, source, value, unit, _note = resolve_fuel_profile(owner, vehicle, spec)
 
         trip_inputs.append(TripInput(distance=trip_distance, vehicle=profile))
         resolved.append((vehicle, source, value, unit, fuel_price))
