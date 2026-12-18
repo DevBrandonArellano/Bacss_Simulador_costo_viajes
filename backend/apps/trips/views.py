@@ -66,6 +66,7 @@ class TripViewSet(OwnedQuerySetMixin, viewsets.ModelViewSet):
             "one_way_km": original.one_way_km,
             "round_trip": original.round_trip,
             "occurrences": original.occurrences,
+            "city_share_percent": original.city_share_percent,
             "notes": original.notes,
         }
         trip_data.update(overrides)

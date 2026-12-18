@@ -27,6 +27,7 @@ class TripVehicleResultSerializer(serializers.ModelSerializer):
             "fuel_required",
             "fuel_cost",
             "cost_per_km",
+            "consumption_note",
         ]
 
 
@@ -50,6 +51,7 @@ class TripSerializer(serializers.ModelSerializer):
             "round_trip",
             "occurrences",
             "total_distance_km",
+            "city_share_percent",
             "notes",
             "vehicle_results",
             "additional_costs",
@@ -105,6 +107,7 @@ class TripCreateSerializer(serializers.ModelSerializer):
             "one_way_km",
             "round_trip",
             "occurrences",
+            "city_share_percent",
             "notes",
             "vehicles",
             "selected_vehicle_id",

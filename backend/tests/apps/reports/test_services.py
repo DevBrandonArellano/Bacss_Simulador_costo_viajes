@@ -115,3 +115,16 @@ def test_render_trips_xlsx_sin_viajes_solo_tiene_encabezado(owner):
 
     rows = list(sheet.iter_rows(values_only=True))
     assert rows == [tuple(XLSX_HEADERS)]
+
+
+def test_export_incluye_porcentaje_ciudad(owner):
+    vehicle = _make_vehicle(owner)
+    _make_trip(owner, vehicle, name="Con perfil", city_share_percent=30)
+    _make_trip(owner, vehicle, name="Sin perfil")
+
+    by_name = {row["nombre"]: row for row in trip_export_rows(owner)}
+
+    assert by_name["Con perfil"]["pct_ciudad"] == "30"
+    assert by_name["Sin perfil"]["pct_ciudad"] == ""
+    assert "pct_ciudad" in CSV_FIELDNAMES
+    assert "% ciudad" in XLSX_HEADERS

@@ -51,14 +51,18 @@ def create_trip_with_results(owner, trip_data, vehicles_specs) -> Trip:
         occurrences=trip_data.get("occurrences", 1),
     )
 
+    city_share_percent = trip_data.get("city_share_percent")
+
     trip_inputs = []
     resolved = []
     for spec in vehicles_specs:
         vehicle = vehicles_by_id[spec["vehicle_id"]]
-        profile, fuel_price, source, value, unit, _note = resolve_fuel_profile(owner, vehicle, spec)
+        profile, fuel_price, source, value, unit, note = resolve_fuel_profile(
+            owner, vehicle, spec, city_share_percent
+        )
 
         trip_inputs.append(TripInput(distance=trip_distance, vehicle=profile))
-        resolved.append((vehicle, source, value, unit, fuel_price))
+        resolved.append((vehicle, source, value, unit, fuel_price, note))
 
     comparison = compare_vehicles(trip_inputs)
     results_by_vehicle_id = {int(result.vehicle_id): result for result in comparison.results}
@@ -79,6 +83,7 @@ def create_trip_with_results(owner, trip_data, vehicles_specs) -> Trip:
         round_trip=trip_data.get("round_trip", False),
         occurrences=trip_data.get("occurrences", 1),
         total_distance_km=trip_distance.total_km,
+        city_share_percent=city_share_percent,
         selected_vehicle_id=selected_vehicle_id,
         notes=trip_data.get("notes", ""),
     )
@@ -96,8 +101,9 @@ def create_trip_with_results(owner, trip_data, vehicles_specs) -> Trip:
                 fuel_required=results_by_vehicle_id[vehicle.id].fuel_required,
                 fuel_cost=results_by_vehicle_id[vehicle.id].fuel_cost,
                 cost_per_km=results_by_vehicle_id[vehicle.id].cost_per_km,
+                consumption_note=note,
             )
-            for vehicle, source, value, unit, fuel_price in resolved
+            for vehicle, source, value, unit, fuel_price, note in resolved
         ]
     )
 

@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -25,6 +25,13 @@ class Trip(models.Model):
     round_trip = models.BooleanField(default=False)
     occurrences = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
     total_distance_km = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
+    city_share_percent = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MaxValueValidator(100)],
+        help_text="Perfil de uso (Fase 25): % del recorrido en ciudad; el "
+        "resto es carretera. Null = sin especificar.",
+    )
     selected_vehicle = models.ForeignKey(
         Vehicle,
         on_delete=models.SET_NULL,
@@ -73,6 +80,12 @@ class TripVehicleResult(models.Model):
     fuel_required = models.DecimalField(max_digits=12, decimal_places=4)
     fuel_cost = models.DecimalField(max_digits=12, decimal_places=2)
     cost_per_km = models.DecimalField(max_digits=10, decimal_places=3)
+    consumption_note = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Explica un respaldo de consumo (p. ej. se usó el mixto "
+        "porque faltaba el de carretera).",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
