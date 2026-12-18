@@ -57,7 +57,7 @@ esté instalado). Sirve como red de seguridad rápida durante desarrollo, no com
 | 22 | Escenarios (conservador/normal/optimista) | ✅ Hecho — motor (`engine/scenarios.py`) + `POST /api/analytics/scenarios/` + `ScenarioForm` en `AnalysisPage.tsx` |
 | 23 | Punto de equilibrio | ✅ Hecho — expuesto en `POST /api/analytics/breakeven/` |
 | 24 | Mapas / rutas | 🟡 Capa de abstracción `RouteProvider` lista y probada (`apps/integrations/route_providers.py`); sin proveedor real (OSM/Mapbox/Google) ni conexión a la creación de viajes — sigue siendo 100% entrada manual |
-| 25 | Comparador avanzado (perfil de uso, ciudad/carretera) | ⬜ No iniciado |
+| 25 | Comparador avanzado (perfil de uso, ciudad/carretera) | ✅ Hecho — `Trip.city_share_percent` + `engine/usage_profile.py::blend_consumption`; consumos urbano/carretera ponderados por distancia, con respaldo a mixto/general informado en `TripVehicleResult.consumption_note` |
 | 26 | TCO (costo total de propiedad) | ✅ Hecho (app `ownership`: `Insurance`, `Tax`, `DepreciationRecord` + `GET /api/vehicles/<id>/tco/?annual_km=`) |
 | 27 | Vehículos eléctricos/híbridos | ✅ Hecho — `FuelType.energy_type` (ya existía) expuesto en el flujo de creación/gestión de consumo del vehículo; `km_per_kwh`/`kwh_per_100km` seleccionables con claridad |
 | 28 | Exportaciones (CSV/Excel/PDF) | 🟡 CSV y Excel hechos (`GET /api/reports/trips/export/?export_format=csv\|xlsx`); PDF deliberadamente sin implementar (ver nota de la sesión 2026-08-25) |
@@ -264,8 +264,7 @@ Lo que queda **no** es "seguir el MVP" sino decidir el orden de las fases avanza
 
 ## Próximas fases sugeridas (orden propuesto)
 
-1. **Fase 24 — Conectar un proveedor real de rutas/mapas**: la capa `RouteProvider` ya existe y está probada; falta elegir un proveedor (OpenStreetMap/Mapbox/Google — ver "Decisiones pendientes") y conectarlo a la creación de viajes en `apps/trips`.
-2. **Fase 25 — Comparador avanzado (perfil de uso, ciudad/carretera)**: no iniciado; requiere decidir cómo se captura el perfil de uso (¿consumo distinto por escenario urban/highway ya existe en `VehicleConsumption.scenario`, falta usarlo en el comparador?).
+1. **Fase 24 — Conectar un proveedor real de rutas/mapas**: la capa `RouteProvider` ya existe y está probada; **proveedor elegido: Google Maps** (decisión del 2026-12-18; requiere API key con facturación vía variable de entorno). Falta implementarlo y conectarlo a la creación de viajes en `apps/trips`.
 3. **Fase 28 — Exportaciones (CSV/Excel/PDF)**: no iniciado; app `reports` es stub vacío.
 4. **Fase 29 — Optimización**: no iniciado; sin alcance definido todavía (ver sección 29 del documento original).
 5. **Fase 30 — Endurecimiento de producción**: HTTPS, backups, revisión de seguridad — antes de cualquier despliegue real, independiente del orden de las fases de producto.
@@ -301,11 +300,38 @@ placeholder, funciona con un secreto real, dev sigue funcionando sin configurar 
 limpiaron dos comentarios obsoletos (decisión de auth "pendiente" que ya estaba tomada hace
 tiempo, y un docstring que describía el settings.py como "esqueleto de Fase 4").
 
+### Sesión 2026-12-18 — Fase 25 (comparador por perfil de uso ciudad/carretera)
+
+Spec: `docs/superpowers/specs/2026-12-18-fase25-comparador-perfil-uso-design.md`; plan:
+`docs/superpowers/plans/2026-12-18-fase25-comparador-perfil-uso.md`.
+
+**Bug real encontrado al analizar la fase:** `resolve_consumption` ignoraba `VehicleConsumption.scenario`
+y tomaba "el último consumo cargado" de la fuente elegida, así que el costo de un viaje dependía del orden
+en que el usuario registró sus consumos. Ahora, sin perfil, se prefiere mixto → general (sin escenario) →
+el más reciente de cualquier escenario.
+
+**Perfil de uso:** cada viaje puede llevar `city_share_percent` (0–100, null = sin especificar). Con
+perfil, cada vehículo usa sus consumos urbano y de carretera ponderados por distancia
+(`engine/usage_profile.py::blend_consumption`, media armónica ponderada, Decimal). Si falta un escenario
+se usa mixto → general y la nota queda en `TripVehicleResult.consumption_note` ("Usó consumo mixto en
+lugar de carretera"). El consumo custom nunca se pondera. `duplicate` conserva el perfil; el export
+CSV/Excel suma la columna "% ciudad". Frontend: casilla + deslizador "Perfil de uso" en la calculadora,
+notas en resultados, perfil en la lista de viajes. Migración aditiva `trips/0003`.
+
+Tests: 194 en total con SQLite, 193 pasan; la única falla sigue siendo la preexistente de
+`maintenance`. `tsc -b`/`oxlint`/`vite build` limpios. Verificado a mano en el navegador
+(100 km, 30 % ciudad, 10/16 km/L, $2,80 → $20,65).
+
+**Nota de entorno:** en desarrollo local con el proxy de Vite (`localhost:5173` → `:8000`), los POST
+fallan con "CSRF Failed: Origin checking failed" porque `settings.py` no define
+`CSRF_TRUSTED_ORIGINS`. Preexistente; no afecta a docker-compose/nginx (mismo origen). Pendiente de
+decidir si se agrega como variable de entorno.
+
 ## Decisiones pendientes antes de programar la siguiente fase
 
 - **Despliegue en Vercel:** investigado el 2026-08-25, ver [`docs/despliegue-vercel.md`](despliegue-vercel.md) —
   es viable sin reescribir lógica de negocio (a diferencia de proyectos con Celery), pero falta decidir
   proveedor de Postgres (Neon/Supabase) y crear las credenciales antes de configurar el despliegue real.
-- **Fase 24:** qué proveedor de rutas/mapas usar (OpenStreetMap/Nominatim es gratuito pero con límites de uso, Mapbox y Google Maps requieren API key y tienen costo) — impacta si esta fase se puede completar sin gestionar credenciales nuevas.
+- **Fase 24:** ~~qué proveedor de rutas/mapas usar~~ — **resuelto el 2026-12-18: Google Maps.** Queda pendiente crear la API key (con facturación) antes de implementar.
 - Confirmar el orden real deseado entre 24/25/28/29/30, o si prefiere otro criterio (p. ej. "lo que más valor da al usuario final primero").
 - Confirmar si `comparisons`, `costs`, `core`, `integrations` (apps stub) tienen un propósito ya decidido o si su contenido se definirá fase por fase — `costs` e `integrations` ya tienen contenido real (`TripAdditionalCost`, `route_providers.py`); `comparisons` y `core` siguen vacíos.

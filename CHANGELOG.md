@@ -8,6 +8,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- **Comparador por perfil de uso (ciudad/carretera)**: al calcular un viaje se puede indicar qué
+  porcentaje del recorrido es en ciudad y cuánto en carretera. Cada vehículo se calcula con su consumo
+  urbano y de carretera ponderados por distancia, así un vehículo que rinde bien en carretera pero mal en
+  ciudad ya no gana un viaje urbano. Si a un vehículo le falta uno de esos consumos se usa el mixto o el
+  general y el resultado lo indica. El perfil se guarda con el viaje, se conserva al duplicarlo y aparece
+  en la exportación CSV/Excel.
 - **Simulador de escenarios optimista/normal/pesimista**: permite proyectar el gasto mensual de un
   vehículo bajo tres escenarios que varían el precio de combustible, el consumo y el costo de
   mantenimiento, para ver un rango de resultados en vez de un único número. Backend vía
@@ -25,6 +31,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Corregido
 
+- El comparador ignoraba si un consumo registrado era urbano, de carretera o mixto y usaba simplemente el
+  último que se había cargado, por lo que el costo de un viaje dependía del orden de carga. Ahora, sin
+  perfil de uso, se prefiere el consumo mixto o el general.
 - El consumo real calculado automáticamente para un vehículo eléctrico se mostraba en km/L (unidad de
   combustible líquido) en vez de km/kWh — corregido junto con el soporte de vehículos eléctricos/híbridos.
 
