@@ -282,6 +282,8 @@ El **MVP definido en la sección 97 del documento ya está construido y funciona
 - **CSRF en desarrollo local con Vite.** `config/settings.py` no define `CSRF_TRUSTED_ORIGINS`, así que con el proxy de Vite (`localhost:5173` → `:8000`) los POST fallan con "Origin checking failed". Propuesta: leerlo de una variable de entorno (como `CORS_ALLOWED_ORIGINS`) y documentarlo en `.env.example`.
 - **Advertencia de oxlint** en `frontend/src/features/auth/AuthContext.tsx` (`only-export-components`): mover el hook/constantes a otro archivo. Ya existía.
 - **Apps vacías** `comparisons` y `core`: decidir si se usan o se eliminan.
+- **Levantar docker-compose requiere `backend/.env` y `frontend/.env`** (no versionados): copiar de los `.env.example`, generar `DJANGO_SECRET_KEY` y agregar `backend` a `DJANGO_ALLOWED_HOSTS` (el proxy de Vite usa ese host). Conviene documentarlo en el README o crearlos con un script.
+- **La pantalla de login no enlaza a `/register`**: la ruta y la API de registro existen, pero un usuario nuevo no tiene forma visible de llegar. Agregar el enlace "Crear cuenta".
 - **Frontend sin tests automatizados**: hoy se valida con `tsc`/`oxlint`/`build` y pruebas manuales.
 - **Mejoras menores de la Fase 25** (señaladas en la revisión final, no bloqueantes):
   - El mensaje "unidades de energía incompatibles" menciona "urbano y de carretera" aunque una de las lecturas usadas sea de respaldo (mixto/general). Debería nombrar las lecturas realmente usadas.
@@ -290,7 +292,8 @@ El **MVP definido en la sección 97 del documento ya está construido y funciona
 
 ### Pasos de integración de la Fase 25
 
-- Rama `fase25-comparador-perfil-uso` fusionada en `main` el 2026-12-18 (suite 196/196 en Postgres tras la fusión). Falta hacer push a `origin`.
+- ✅ Rama `fase25-comparador-perfil-uso` fusionada en `main` y subida a `origin` el 2026-12-18 (suite 196/196 en Postgres tras la fusión).
+- ✅ Validada con el stack completo de docker-compose (db + backend + frontend + nginx en `http://localhost`): login y POST con CSRF funcionan a través de nginx; 3 vehículos (urbano/carretera, solo urbano + mixto, híbrido) dan sin perfil, 30 % y 90 % ciudad los valores esperados (p. ej. Corolla 13,5593 km/L → $20,65; nota "Usó consumo mixto en lugar de carretera"); `city_share_percent=150` → 400.
 
 Cada fase de esta lista se trabajará como un plan independiente (spec + tareas TDD paso a paso) cuando la abordemos, siguiendo el principio de la sección 99 del documento original: una fase a la vez, con tests, sin avanzar si hay errores.
 
