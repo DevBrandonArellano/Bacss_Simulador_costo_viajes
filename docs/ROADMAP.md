@@ -258,18 +258,36 @@ comparador avanzado (Fase 25) siguen sin iniciar.
 
 ## Lectura del estado
 
-El **MVP definido en la sección 97 del documento ya está construido y funcional**: usuarios, vehículos, combustibles, viajes, calculadora, comparador, dashboard, gráficos e historial. Todo lo de la tabla de fases 1-23, 26 y 27 (proyección, punto de equilibrio, peajes/parqueadero, mantenimiento, costo/km, TCO, escenarios, vehículos eléctricos/híbridos) está hecho de punta a punta (motor + API + UI).
+El **MVP definido en la sección 97 del documento ya está construido y funcional**: usuarios, vehículos, combustibles, viajes, calculadora, comparador, dashboard, gráficos e historial. Las fases 1-23 y 25-27 están hechas de punta a punta (motor + API + UI). La 28 está hecha salvo el PDF, que se dejó fuera a propósito.
 
-Lo que queda **no** es "seguir el MVP" sino decidir el orden de las fases avanzadas restantes (24, 25, 28, 29, 30), varias de las cuales dependen de decisiones externas (qué proveedor de mapas, si vale la pena un comparador de perfil de uso todavía, formato de exportación) más que de trabajo técnico bloqueado.
+## Qué falta (actualizado 2026-12-18)
 
-## Próximas fases sugeridas (orden propuesto)
+### Fases de producto pendientes (orden propuesto)
 
-1. **Fase 24 — Conectar un proveedor real de rutas/mapas**: la capa `RouteProvider` ya existe y está probada; **proveedor elegido: Google Maps** (decisión del 2026-12-18; requiere API key con facturación vía variable de entorno). Falta implementarlo y conectarlo a la creación de viajes en `apps/trips`.
-3. **Fase 28 — Exportaciones (CSV/Excel/PDF)**: no iniciado; app `reports` es stub vacío.
-4. **Fase 29 — Optimización**: no iniciado; sin alcance definido todavía (ver sección 29 del documento original).
-5. **Fase 30 — Endurecimiento de producción**: HTTPS, backups, revisión de seguridad — antes de cualquier despliegue real, independiente del orden de las fases de producto.
+1. **Fase 24 — Proveedor real de rutas (Google Maps)** 🟡
+   - Hecho: capa `RouteProvider` con tests (`apps/integrations/route_providers.py`). Proveedor decidido: **Google Maps**.
+   - Falta: crear la API key de Google Maps con facturación (**la tiene que crear el usuario**); implementar `GoogleMapsRouteProvider` (Distance Matrix/Routes API) leyendo la key de una variable de entorno, nunca hardcodeada; endpoint para sugerir la distancia origen→destino; conectarlo en la calculadora (botón "Calcular distancia", el usuario puede corregirla); manejo de cuota/errores con respaldo a la entrada manual.
+   - Oportunidad ligada a la Fase 25: si la API devuelve tramos, se podría sugerir el `% ciudad` automáticamente. Fuera de alcance hasta que se decida.
+2. **Fase 29 — Optimización** ⬜
+   - Falta: **definir el alcance** con el usuario antes de programar (ver sección 29 del documento original). Sin eso no hay nada implementable.
+3. **Fase 30 — Producción** 🟡
+   - Hecho: `docker-compose.yml`, `Dockerfile`, `nginx/`, `SECRET_KEY` obligatorio en producción.
+   - Falta: HTTPS (certificados en nginx o en la plataforma), backups automáticos de Postgres con prueba de restauración, revisión de seguridad (headers, `ALLOWED_HOSTS`, cookies seguras, rate limiting de login), logging/monitoreo de errores.
+   - Decisión pendiente: plataforma de despliegue (Vercel + Postgres gestionado, ver [`docs/despliegue-vercel.md`](despliegue-vercel.md), o VPS con docker-compose) y proveedor de Postgres (Neon/Supabase).
+4. **Fase 28 — PDF** (opcional): CSV y Excel ya están hechos; el PDF solo si el usuario lo pide (agrega `reportlab`/`weasyprint`).
 
-(Fase 27 — vehículos eléctricos/híbridos — completada en la sesión 2026-08-24, ver arriba.)
+### Deuda técnica y verificaciones pendientes
+
+- **Correr la suite contra Postgres real.** Desde la sesión 2026-12-18 los tests se corrieron solo con SQLite, porque Docker/WSL no levanta Postgres en esta máquina. Antes de liberar hay que correr la migración `trips/0003` y la suite completa con `docker compose up`.
+- **Test de mantenimiento que falla en SQLite**: `tests/apps/maintenance/test_maintenance_records.py::test_maintenance_cost_per_km_from_two_records`. Falla ya existente por una diferencia de formato de `Decimal` entre SQLite y Postgres (diagnosticada en la sesión 2026-08-19); pasa contra Postgres. Opcional: hacer la aserción independiente del formato.
+- **CSRF en desarrollo local con Vite.** `config/settings.py` no define `CSRF_TRUSTED_ORIGINS`, así que con el proxy de Vite (`localhost:5173` → `:8000`) los POST fallan con "Origin checking failed". Propuesta: leerlo de una variable de entorno (como `CORS_ALLOWED_ORIGINS`) y documentarlo en `.env.example`.
+- **Advertencia de oxlint** en `frontend/src/features/auth/AuthContext.tsx` (`only-export-components`): mover el hook/constantes a otro archivo. Ya existía.
+- **Apps vacías** `comparisons` y `core`: decidir si se usan o se eliminan.
+- **Frontend sin tests automatizados**: hoy se valida con `tsc`/`oxlint`/`build` y pruebas manuales.
+
+### Pasos de integración de la Fase 25
+
+- Revisar y fusionar la rama `fase25-comparador-perfil-uso` en `main` (no se ha hecho push ni merge).
 
 Cada fase de esta lista se trabajará como un plan independiente (spec + tareas TDD paso a paso) cuando la abordemos, siguiendo el principio de la sección 99 del documento original: una fase a la vez, con tests, sin avanzar si hay errores.
 
