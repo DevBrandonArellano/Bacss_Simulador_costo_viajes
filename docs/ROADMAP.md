@@ -284,6 +284,10 @@ El **MVP definido en la sección 97 del documento ya está construido y funciona
 - **Advertencia de oxlint** en `frontend/src/features/auth/AuthContext.tsx` (`only-export-components`): mover el hook/constantes a otro archivo. Ya existía.
 - **Apps vacías** `comparisons` y `core`: decidir si se usan o se eliminan.
 - **Frontend sin tests automatizados**: hoy se valida con `tsc`/`oxlint`/`build` y pruebas manuales.
+- **Mejoras menores de la Fase 25** (señaladas en la revisión final, no bloqueantes):
+  - El mensaje "unidades de energía incompatibles" menciona "urbano y de carretera" aunque una de las lecturas usadas sea de respaldo (mixto/general). Debería nombrar las lecturas realmente usadas.
+  - "Duplicar / Comparar nuevamente" copia el perfil de uso pero no permite cambiarlo ni quitarlo. Para probar otro reparto hay que crear un viaje nuevo.
+  - La calculadora usa una casilla "Especificar perfil de uso" en vez de una opción explícita "Sin especificar". Funciona igual; solo cambia la presentación.
 
 ### Pasos de integración de la Fase 25
 
