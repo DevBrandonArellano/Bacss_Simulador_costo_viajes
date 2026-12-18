@@ -278,8 +278,7 @@ El **MVP definido en la sección 97 del documento ya está construido y funciona
 
 ### Deuda técnica y verificaciones pendientes
 
-- **Correr la suite contra Postgres real.** Desde la sesión 2026-12-18 los tests se corrieron solo con SQLite, porque Docker/WSL no levanta Postgres en esta máquina. Antes de liberar hay que correr la migración `trips/0003` y la suite completa con `docker compose up`.
-- **Test de mantenimiento que falla en SQLite**: `tests/apps/maintenance/test_maintenance_records.py::test_maintenance_cost_per_km_from_two_records`. Falla ya existente por una diferencia de formato de `Decimal` entre SQLite y Postgres (diagnosticada en la sesión 2026-08-19); pasa contra Postgres. Opcional: hacer la aserción independiente del formato.
+- ✅ **Suite verificada contra Postgres real (2026-12-18):** `docker compose up -d db` (Postgres 16) → **196/196 tests pasan**, incluido el de mantenimiento que solo falla en SQLite por el formato de `Decimal`. La migración `trips/0003` se aplicó sin problemas a la base de Docker y `makemigrations --check` no detecta cambios pendientes. Docker Desktop arrancó sin WSL instalado (`wsl -l -v` sigue diciendo que no está instalado), así que la nota sobre WSL de la sección "Cómo correr los tests" ya no bloquea.
 - **CSRF en desarrollo local con Vite.** `config/settings.py` no define `CSRF_TRUSTED_ORIGINS`, así que con el proxy de Vite (`localhost:5173` → `:8000`) los POST fallan con "Origin checking failed". Propuesta: leerlo de una variable de entorno (como `CORS_ALLOWED_ORIGINS`) y documentarlo en `.env.example`.
 - **Advertencia de oxlint** en `frontend/src/features/auth/AuthContext.tsx` (`only-export-components`): mover el hook/constantes a otro archivo. Ya existía.
 - **Apps vacías** `comparisons` y `core`: decidir si se usan o se eliminan.
@@ -340,8 +339,8 @@ lugar de carretera"). El consumo custom nunca se pondera. `duplicate` conserva e
 CSV/Excel suma la columna "% ciudad". Frontend: casilla + deslizador "Perfil de uso" en la calculadora,
 notas en resultados, perfil en la lista de viajes. Migración aditiva `trips/0003`.
 
-Tests: 196 en total con SQLite, 195 pasan; la única falla sigue siendo la preexistente de
-`maintenance`. `tsc -b`/`oxlint`/`vite build` limpios. Verificado a mano en el navegador
+Tests: 196/196 contra Postgres 16 en Docker (en SQLite 195/196: la única falla es la preexistente de
+`maintenance`). `tsc -b`/`oxlint`/`vite build` limpios. Verificado a mano en el navegador
 (100 km, 30 % ciudad, 10/16 km/L, $2,80 → $20,65).
 
 **Nota de entorno:** en desarrollo local con el proxy de Vite (`localhost:5173` → `:8000`), los POST
