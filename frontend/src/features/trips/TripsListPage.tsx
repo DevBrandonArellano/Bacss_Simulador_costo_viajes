@@ -247,7 +247,10 @@ export function TripsListPage() {
                 ) : (
                   <>
                     <strong>{trip.name || `${trip.origin} → ${trip.destination}`}</strong> —{" "}
-                    {trip.date} ({trip.total_distance_km} km)
+                    {trip.date} ({trip.total_distance_km} km
+                    {trip.city_share_percent !== null &&
+                      ` · Perfil: ${trip.city_share_percent} % ciudad`}
+                    )
                     {cheapest && (
                       <>
                         {" "}

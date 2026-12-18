@@ -14,6 +14,8 @@ export function CalculatorPage() {
   const [destination, setDestination] = useState("");
   const [oneWayKm, setOneWayKm] = useState("");
   const [roundTrip, setRoundTrip] = useState(false);
+  const [useProfile, setUseProfile] = useState(false);
+  const [citySharePercent, setCitySharePercent] = useState(50);
   const [selectedVehicleIds, setSelectedVehicleIds] = useState<number[]>([]);
 
   const [result, setResult] = useState<Trip | null>(null);
@@ -48,6 +50,7 @@ export function CalculatorPage() {
         destination,
         one_way_km: oneWayKm,
         round_trip: roundTrip,
+        ...(useProfile ? { city_share_percent: citySharePercent } : {}),
         vehicles: selectedVehicleIds.map((vehicle_id) => ({ vehicle_id })),
       });
       setResult(trip);
@@ -104,6 +107,31 @@ export function CalculatorPage() {
         </label>
 
         <fieldset>
+          <legend>Perfil de uso</legend>
+          <label>
+            <input
+              type="checkbox"
+              checked={useProfile}
+              onChange={(e) => setUseProfile(e.target.checked)}
+            />
+            Especificar perfil de uso (ciudad / carretera)
+          </label>
+          {useProfile && (
+            <label>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={citySharePercent}
+                onChange={(e) => setCitySharePercent(Number(e.target.value))}
+              />
+              {citySharePercent} % ciudad / {100 - citySharePercent} % carretera
+            </label>
+          )}
+        </fieldset>
+
+        <fieldset>
           <legend>Vehículos</legend>
           {loadingVehicles ? (
             <p>Cargando...</p>
@@ -139,6 +167,12 @@ export function CalculatorPage() {
               <li key={r.id}>
                 <strong>{r.vehicle.name}</strong>: ${r.fuel_cost}
                 {r.vehicle.id === result.cheapest_vehicle_id && " 🏆"}
+                {r.consumption_note && (
+                  <>
+                    <br />
+                    <small>{r.consumption_note}</small>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -149,6 +183,12 @@ export function CalculatorPage() {
             </p>
           )}
           <p>Distancia total: {result.total_distance_km} km</p>
+          {result.city_share_percent !== null && (
+            <p>
+              Perfil de uso: {result.city_share_percent} % ciudad /{" "}
+              {100 - result.city_share_percent} % carretera
+            </p>
+          )}
         </section>
       )}
     </div>

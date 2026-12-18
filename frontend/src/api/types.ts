@@ -151,6 +151,7 @@ export interface TripVehicleResult {
   fuel_required: string;
   fuel_cost: string;
   cost_per_km: string;
+  consumption_note: string;
 }
 
 export interface Trip {
@@ -163,6 +164,7 @@ export interface Trip {
   round_trip: boolean;
   occurrences: number;
   total_distance_km: string;
+  city_share_percent: number | null;
   notes: string;
   vehicle_results: TripVehicleResult[];
   additional_costs: TripAdditionalCost[];
@@ -184,6 +186,7 @@ export interface TripCreatePayload {
   one_way_km: string;
   round_trip: boolean;
   occurrences?: number;
+  city_share_percent?: number | null;
   notes?: string;
   selected_vehicle_id?: number;
   vehicles: TripVehicleInputPayload[];
