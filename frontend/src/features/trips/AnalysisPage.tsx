@@ -5,6 +5,7 @@ import * as analyticsApi from "../../api/analytics";
 import { getErrorMessage } from "../../api/errors";
 import * as vehiclesApi from "../../api/vehicles";
 import type { BreakEvenResult, ProjectionResult, ScenarioResult, Vehicle } from "../../api/types";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 function ProjectionForm({ vehicles }: { vehicles: Vehicle[] }) {
   const [vehicleId, setVehicleId] = useState("");
@@ -345,10 +346,10 @@ export function AnalysisPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/">← Volver</Link>
-      </p>
-      <h1>Análisis: proyección, punto de equilibrio y escenarios</h1>
+      <PageHeader
+        title="Proyección y punto de equilibrio"
+        description="Proyecta tus gastos, compara vehículos a largo plazo y simula escenarios."
+      />
 
       {loading ? (
         <p aria-live="polite">Cargando...</p>

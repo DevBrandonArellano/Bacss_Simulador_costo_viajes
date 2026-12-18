@@ -283,7 +283,8 @@ El **MVP definido en la sección 97 del documento ya está construido y funciona
 - **Advertencia de oxlint** en `frontend/src/features/auth/AuthContext.tsx` (`only-export-components`): mover el hook/constantes a otro archivo. Ya existía.
 - **Apps vacías** `comparisons` y `core`: decidir si se usan o se eliminan.
 - **Levantar docker-compose requiere `backend/.env` y `frontend/.env`** (no versionados): copiar de los `.env.example`, generar `DJANGO_SECRET_KEY` y agregar `backend` a `DJANGO_ALLOWED_HOSTS` (el proxy de Vite usa ese host). Conviene documentarlo en el README o crearlos con un script.
-- **La pantalla de login no enlaza a `/register`**: la ruta y la API de registro existen, pero un usuario nuevo no tiene forma visible de llegar. Agregar el enlace "Crear cuenta".
+- ✅ **La pantalla de login ya enlaza a `/register`** ("Crear cuenta"), resuelto con el rediseño de la interfaz.
+- ✅ **Interfaz alineada con Bacss Citas (2026-12-18, rama `ui-sistema-diseno-bacss`):** Tailwind v4 + tokens de color compartidos, Inter, modo claro/oscuro/sistema, barra lateral colapsable + barra superior, login/registro con panel de presentación, dashboard con tarjetas de indicadores, calculadora a dos columnas. Pendiente opcional: convertir las listas de viajes/vehículos en tablas y usar los componentes `ui/` también dentro de los formularios.
 - **Frontend sin tests automatizados**: hoy se valida con `tsc`/`oxlint`/`build` y pruebas manuales.
 - **Mejoras menores de la Fase 25** (señaladas en la revisión final, no bloqueantes):
   - El mensaje "unidades de energía incompatibles" menciona "urbano y de carretera" aunque una de las lecturas usadas sea de respaldo (mixto/general). Debería nombrar las lecturas realmente usadas.

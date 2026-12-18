@@ -8,6 +8,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- **Nueva interfaz alineada con Bacss Citas**: barra lateral con íconos (colapsable) y barra superior,
+  modo claro/oscuro/sistema, tipografía Inter, login y registro con panel de presentación (el login
+  ahora enlaza a "Crear cuenta"), dashboard con tarjetas de indicadores y calculadora con el resultado
+  al lado del formulario. Solo cambia la presentación: la lógica y la API son las mismas.
 - **Comparador por perfil de uso (ciudad/carretera)**: al calcular un viaje se puede indicar qué
   porcentaje del recorrido es en ciudad y cuánto en carretera. Cada vehículo se calcula con su consumo
   urbano y de carretera ponderados por distancia, así un vehículo que rinde bien en carretera pero mal en

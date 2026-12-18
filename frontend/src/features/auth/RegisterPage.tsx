@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getErrorMessage } from "../../api/errors";
+import { Button } from "../../components/ui/Button";
 import { useAuth } from "./AuthContext";
+import { AuthShell } from "./AuthShell";
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -30,34 +32,53 @@ export function RegisterPage() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1>Crear cuenta</h1>
-      <label>
-        Usuario
-        <input value={username} onChange={(e) => setUsername(e.target.value)} required />
-      </label>
-      <label>
-        Email
+    <AuthShell
+      footer={
+        <>
+          ¿Ya tienes cuenta?{" "}
+          <Link to="/login" className="font-semibold">
+            Iniciar sesión
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+        <h1 className="mb-2 text-2xl font-bold">Crear cuenta</h1>
+        {error && <p role="alert">{error}</p>}
+        <label htmlFor="username">Usuario</label>
         <input
+          id="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+          autoComplete="username"
+        />
+        <label htmlFor="email" className="mt-2">
+          Email
+        </label>
+        <input
+          id="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          autoComplete="email"
         />
-      </label>
-      <label>
-        Contraseña
+        <label htmlFor="password" className="mt-2">
+          Contraseña
+        </label>
         <input
+          id="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          autoComplete="new-password"
         />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={submitting}>
-        {submitting ? "Creando cuenta..." : "Registrarme"}
-      </button>
-    </form>
+        <Button type="submit" variant="primary" size="lg" disabled={submitting} className="mt-4">
+          {submitting ? "Creando cuenta..." : "Registrarme"}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

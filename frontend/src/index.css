@@ -1,270 +1,525 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Sistema de diseño compartido con Bacss Citas (Bacss_Calendario_Operaciones_Citas):
+   mismos tokens, misma tipografía (Inter), mismo modo claro/oscuro/sistema.
+   Ningún componente define colores propios: todo sale de estos tokens. Claro por
+   defecto en :root; oscuro bajo prefers-color-scheme (sin override manual) o con
+   data-theme="dark" (override de useTheme/ThemeToggle). */
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-page: var(--color-canvas);
+  --color-surface: var(--color-bg);
+  --color-subtle: var(--color-bg-subtle);
+  --color-ink: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-line: var(--color-border);
+  --color-brand: var(--color-primary);
+  --color-brand-hover: var(--color-primary-hover);
+  --color-brand-soft: var(--color-primary-soft);
+  --color-chrome: var(--color-nav);
+  --color-raised: var(--color-elevated);
+  --color-brand-active: var(--color-primary-active);
+  --color-on-brand: var(--color-on-primary);
+  --color-negative: var(--color-danger);
+  --color-negative-soft: var(--color-danger-bg);
+  --color-positive: var(--color-success);
+  --color-positive-soft: var(--color-success-bg);
+  --color-caution: var(--color-warning);
+  --color-caution-soft: var(--color-warning-bg);
+  --color-hero-from: var(--color-hero-start);
+  --color-hero-to: var(--color-hero-end);
+  --color-on-hero-ink: var(--color-on-hero);
+  --radius-card: var(--radius-lg);
+  --shadow-card: var(--color-shadow-sm);
+  --shadow-float: var(--color-shadow-md);
+}
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
   color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --color-canvas: #f6f6f7;
+  --color-nav: #ffffff;
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f4f4f5;
+  --color-elevated: #ffffff;
+  --color-text: #18181b;
+  --color-text-muted: #5f5f69;
+  --color-border: #e4e4e7;
+  --color-primary: #27272a;
+  --color-primary-hover: #3f3f46;
+  --color-primary-active: #09090b;
+  --color-primary-soft: #ececee;
+  --color-on-primary: #ffffff;
+  --color-focus: #52525b;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-success: #166534;
+  --color-success-bg: #e3f5ea;
+  --color-warning: #92400e;
+  --color-warning-bg: #fff3d6;
+  --color-overlay: rgba(9, 9, 11, 0.45);
+  --color-shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.06);
+  --color-shadow-md: 0 8px 24px rgba(9, 9, 11, 0.08);
+  --color-hero-start: #27272a;
+  --color-hero-end: #09090b;
+  --color-on-hero: #ffffff;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-#root {
-  width: 900px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: left;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  padding: 24px 20px 48px;
-
-  @media (max-width: 640px) {
-    padding: 16px 14px 32px;
+  :root:not([data-theme]) {
+    --color-canvas: #0e0e10;
+    --color-nav: #151517;
+    --color-bg: #18181b;
+    --color-bg-subtle: #212124;
+    --color-elevated: #212124;
+    --color-text: #fafafa;
+    --color-text-muted: #a1a1aa;
+    --color-border: #2e2e33;
+    --color-primary: #e4e4e7;
+    --color-primary-hover: #fafafa;
+    --color-primary-active: #d4d4d8;
+    --color-primary-soft: #2c2c30;
+    --color-on-primary: #18181b;
+    --color-focus: #d4d4d8;
+    --color-danger: #fca5a5;
+    --color-danger-bg: #3a1d22;
+    --color-success: #4ade80;
+    --color-success-bg: #12352a;
+    --color-warning: #fbbf24;
+    --color-warning-bg: #3a2f10;
+    --color-overlay: rgba(0, 0, 0, 0.65);
+    --color-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --color-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 }
 
-body {
-  margin: 0;
+:root[data-theme="dark"] {
+  --color-canvas: #0e0e10;
+  --color-nav: #151517;
+  --color-bg: #18181b;
+  --color-bg-subtle: #212124;
+  --color-elevated: #212124;
+  --color-text: #fafafa;
+  --color-text-muted: #a1a1aa;
+  --color-border: #2e2e33;
+  --color-primary: #e4e4e7;
+  --color-primary-hover: #fafafa;
+  --color-primary-active: #d4d4d8;
+  --color-primary-soft: #2c2c30;
+  --color-on-primary: #18181b;
+  --color-focus: #d4d4d8;
+  --color-danger: #fca5a5;
+  --color-danger-bg: #3a1d22;
+  --color-success: #4ade80;
+  --color-success-bg: #12352a;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #3a2f10;
+  --color-overlay: rgba(0, 0, 0, 0.65);
+  --color-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --color-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
-h1 {
-  font-size: 32px;
-  letter-spacing: -0.5px;
-  margin: 0 0 16px;
-  @media (max-width: 640px) {
-    font-size: 26px;
-  }
-}
-h2 {
-  font-size: 20px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 24px 0 12px;
-}
-p {
-  margin: 8px 0;
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
-code {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-/* Navigation / back links */
-a {
-  color: var(--accent);
-}
-
-/* Forms: consistent, stacked, thumb-friendly on mobile — every page in
-   this app builds forms from raw <form>/<label>/<input>, so styling the
-   elements directly (instead of per-page classes) covers the whole app
-   from one place (ISO 25010 maintainability: no per-page duplication). */
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 480px;
-  margin: 12px 0 24px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-form[aria-busy="true"] {
-  opacity: 0.7;
-}
-
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  color: var(--text-h);
-}
-
-/* Checkbox labels read better inline than stacked. */
-label:has(> input[type="checkbox"]) {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
-
-input,
-select,
-textarea {
-  font: inherit;
-  color: var(--text-h);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px 10px;
-  min-height: 40px;
-}
-
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-button {
-  font: inherit;
-  font-weight: 500;
-  color: #fff;
-  background: var(--accent);
-  border: none;
-  border-radius: 6px;
-  padding: 10px 16px;
-  min-height: 40px;
-  cursor: pointer;
-  align-self: flex-start;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-button:not(:disabled):hover {
-  filter: brightness(1.05);
-}
-
-/* Secondary/inline action buttons (edit/delete/etc. inside list rows)
-   shouldn't compete visually with the primary submit button. */
-li button,
-.trip-costs button {
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
-  padding: 4px 10px;
-  min-height: 32px;
-  font-size: 13px;
-  margin-inline-start: 8px;
-}
-
-/* Lists of records (trips, vehicles, fuel logs, maintenance, ...) */
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-li {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
-/* Error / status messages: role="alert" across the app relies on this
-   being visually distinct, not just programmatically announced. */
-p[role="alert"] {
-  color: #dc2626;
-  background: rgba(220, 38, 38, 0.08);
-  border: 1px solid rgba(220, 38, 38, 0.3);
-  border-radius: 6px;
-  padding: 8px 12px;
-}
-
-@media (prefers-color-scheme: dark) {
-  p[role="alert"] {
-    color: #f87171;
-    background: rgba(248, 113, 113, 0.12);
-    border-color: rgba(248, 113, 113, 0.35);
+@media (min-width: 1600px) {
+  html {
+    font-size: calc(100% + (100vw - 1600px) * 0.002);
   }
 }
 
-section {
-  margin-bottom: 32px;
+/* Estilos base por elemento. Las pantallas de esta app arman sus formularios y
+   listas con <form>/<label>/<input>/<ul>/<li> sin clases, así que darles estilo
+   aquí cubre toda la app desde un solo lugar. Van en la capa `components` para
+   que cualquier utilidad de Tailwind los pueda sobreescribir. */
+@layer components {
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0 0 1.25rem;
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 650;
+    margin: 2rem 0 0.75rem;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 1.25rem 0 0.5rem;
+  }
+
+  main p {
+    margin: 0 0 0.75rem;
+  }
+
+  a {
+    color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  code {
+    font-size: 0.85em;
+    background: var(--color-bg-subtle);
+    border-radius: 6px;
+    padding: 0.1rem 0.35rem;
+  }
+
+  /* Controles de formulario */
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.75rem;
+    min-height: 2.5rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-height: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    padding: 0;
+    accent-color: var(--color-primary);
+  }
+
+  input[type="range"] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: var(--color-primary);
+  }
+
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      min-height: 2.75rem;
+    }
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+  }
+
+  input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  label {
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+
+  /* Botones: secundario por defecto, primario en submit */
+  button {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1rem;
+    min-height: 2.5rem;
+    cursor: pointer;
+    box-shadow: var(--color-shadow-sm);
+    transition: background-color 0.15s, border-color 0.15s, transform 0.05s;
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--color-bg-subtle);
+    border-color: var(--color-text-muted);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  button[type="submit"] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  button[type="submit"]:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+  }
+
+  /* Formularios del contenido como tarjeta */
+  main form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 36rem;
+    margin: 0 0 2rem;
+    padding: 1.5rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--color-shadow-sm);
+  }
+
+  main form[aria-busy="true"] {
+    opacity: 0.7;
+  }
+
+  main form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  main form label:has(> input[type="checkbox"]),
+  main form label:has(> input[type="radio"]) {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  main form button[type="submit"] {
+    align-self: flex-start;
+  }
+
+  /* Listas de registros (viajes, vehículos, cargas, mantenimiento...) como filas de tarjeta */
+  main ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  main li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--color-shadow-sm);
+  }
+
+  main li li {
+    box-shadow: none;
+    background: var(--color-bg-subtle);
+  }
+
+  /* Acciones dentro de una fila: botones compactos */
+  main li button,
+  .trip-costs button {
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  /* Mensajes de error / estado */
+  p[role="alert"],
+  .form-error {
+    color: var(--color-danger);
+    background: var(--color-danger-bg);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.8rem;
+    margin: 0.25rem 0 0.75rem;
+  }
+
+  main section {
+    margin-bottom: 2rem;
+  }
+
+  main fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+  }
+
+  main legend {
+    padding: 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+  }
+
+  main fieldset label:has(> input[type="checkbox"]),
+  main fieldset label:has(> input[type="radio"]) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* El primer título de una tarjeta/formulario no necesita margen superior. */
+  main form > :is(h2, h3):first-child,
+  main fieldset > :is(h2, h3):first-of-type {
+    margin-top: 0;
+  }
+
+  main li a {
+    font-size: 0.9rem;
+  }
+
+  main label:has(> input[type="range"]) {
+    flex-direction: column;
+    align-items: stretch;
+    font-variant-numeric: tabular-nums;
+  }
+
+  main input[type="range"] {
+    width: 100%;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--color-text);
+  }
+
+  /* Tablas como tarjeta */
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--color-shadow-sm);
+    margin-bottom: 1.5rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  th {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    background: var(--color-bg-subtle);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .trip-costs {
+    flex-basis: 100%;
+    margin: 0.4rem 0 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--color-border);
+  }
+
+  /* Insignia de vehículo eléctrico/híbrido (Fase 27) */
+  .energy-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+    border-radius: 999px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
-.trip-costs {
-  margin-inline-start: 1.5rem;
-  padding-inline-start: 1rem;
-  border-inline-start: 2px solid var(--border);
-}
-
-/* Electric/hybrid vehicle badge (Fase 27) — reuses the accent tokens
-   already defined for light/dark instead of introducing new colors. */
-.energy-badge {
-  display: inline-flex;
-  align-items: center;
-  margin-inline-start: 6px;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 1px solid var(--accent-border);
-  border-radius: 999px;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

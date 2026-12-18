@@ -132,9 +132,9 @@ export function VehicleConsumptionPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/vehicles">← Volver a mis vehículos</Link>
-      </p>
+      <Link to="/vehicles" className="back-link">
+        ← Mis vehículos
+      </Link>
       <h1>
         Consumo — {vehicle?.name}
         {fuelType && isElectric(fuelType.energy_type) && (

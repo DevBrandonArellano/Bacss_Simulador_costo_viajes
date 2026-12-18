@@ -107,9 +107,9 @@ export function FuelLogsPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/vehicles">← Volver a mis vehículos</Link>
-      </p>
+      <Link to="/vehicles" className="back-link">
+        ← Mis vehículos
+      </Link>
       <h1>
         {electric ? "Cargas de electricidad" : "Cargas de combustible"} — {vehicle?.name}
         {electric && <span className="energy-badge">Eléctrico</span>}

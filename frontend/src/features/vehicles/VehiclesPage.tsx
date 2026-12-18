@@ -14,6 +14,7 @@ import {
   isElectric,
   type ConsumptionUnitValue,
 } from "./consumptionUnits";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 export function VehiclesPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -129,10 +130,7 @@ export function VehiclesPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/">← Volver</Link>
-      </p>
-      <h1>Mis vehículos</h1>
+      <PageHeader title="Mis vehículos" description="Registra tus vehículos y su consumo para poder compararlos." />
 
       <form onSubmit={handleSubmit}>
         <h2>Agregar vehículo</h2>

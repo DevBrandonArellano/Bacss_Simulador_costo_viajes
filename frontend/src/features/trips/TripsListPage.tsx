@@ -1,10 +1,12 @@
+import { FileSpreadsheet, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
 import * as costsApi from "../../api/costs";
 import { getErrorMessage } from "../../api/errors";
 import * as tripsApi from "../../api/trips";
 import type { Trip, TripAdditionalCost } from "../../api/types";
+import { Button } from "../../components/ui/Button";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 function TripCosts({ trip, onChanged }: { trip: Trip; onChanged: () => void }) {
   const [category, setCategory] = useState<TripAdditionalCost["category"]>("toll");
@@ -190,19 +192,22 @@ export function TripsListPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/">← Volver</Link>
-      </p>
-      <h1>Historial de viajes</h1>
-
-      <p>
-        <button type="button" onClick={() => void handleExport("csv")} disabled={exporting || trips.length === 0}>
-          {exporting ? "Exportando..." : "Exportar a CSV"}
-        </button>{" "}
-        <button type="button" onClick={() => void handleExport("xlsx")} disabled={exporting || trips.length === 0}>
-          {exporting ? "Exportando..." : "Exportar a Excel"}
-        </button>
-      </p>
+      <PageHeader
+        title="Historial de viajes"
+        description="Todos los viajes que calculaste, con su costo por vehículo."
+        actions={
+          <>
+            <Button onClick={() => void handleExport("csv")} disabled={exporting || trips.length === 0}>
+              <FileText className="size-4" aria-hidden="true" />
+              {exporting ? "Exportando..." : "Exportar a CSV"}
+            </Button>
+            <Button onClick={() => void handleExport("xlsx")} disabled={exporting || trips.length === 0}>
+              <FileSpreadsheet className="size-4" aria-hidden="true" />
+              {exporting ? "Exportando..." : "Exportar a Excel"}
+            </Button>
+          </>
+        }
+      />
       {exportError && <p role="alert">{exportError}</p>}
 
       {actionError && <p role="alert">{actionError}</p>}

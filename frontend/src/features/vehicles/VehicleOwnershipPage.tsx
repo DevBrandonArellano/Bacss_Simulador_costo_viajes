@@ -14,6 +14,7 @@ import type {
   TcoResult,
   Vehicle,
 } from "../../api/types";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 export function VehicleOwnershipPage() {
   const { vehicleId } = useParams<{ vehicleId: string }>();
@@ -194,10 +195,13 @@ export function VehicleOwnershipPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/vehicles">← Volver a mis vehículos</Link>
-      </p>
-      <h1>Mantenimiento, seguro y TCO — {vehicle?.name}</h1>
+      <Link to="/vehicles" className="back-link">
+        ← Mis vehículos
+      </Link>
+      <PageHeader
+        title={`Mantenimiento, seguro y TCO — ${vehicle?.name ?? ""}`}
+        description="Costos de mantener el vehículo y su costo total de propiedad."
+      />
 
       {actionError && <p role="alert">{actionError}</p>}
 

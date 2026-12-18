@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
 import { getErrorMessage } from "../../api/errors";
 import * as fuelApi from "../../api/fuel";
 import type { FuelPrice, FuelType } from "../../api/types";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -65,10 +65,10 @@ export function FuelPricesPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/">← Volver</Link>
-      </p>
-      <h1>Precios de combustible</h1>
+      <PageHeader
+        title="Precios de combustible"
+        description="El precio vigente de cada combustible se usa para calcular tus viajes."
+      />
 
       <form onSubmit={handleSubmit}>
         <h2>Registrar precio</h2>

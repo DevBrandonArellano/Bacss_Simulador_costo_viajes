@@ -1,3 +1,4 @@
+import { Calculator, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -5,6 +6,10 @@ import { getErrorMessage } from "../../api/errors";
 import * as tripsApi from "../../api/trips";
 import * as vehiclesApi from "../../api/vehicles";
 import type { Trip, Vehicle } from "../../api/types";
+import { Button } from "../../components/ui/Button";
+import { Card } from "../../components/ui/Card";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 export function CalculatorPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -72,12 +77,13 @@ export function CalculatorPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/">← Volver</Link>
-      </p>
-      <h1>¿Cuánto cuesta tu viaje?</h1>
+      <PageHeader
+        title="¿Cuánto cuesta tu viaje?"
+        description="Ingresa la distancia, elige tus vehículos y compara el costo de cada uno."
+      />
 
-      <form onSubmit={handleSubmit}>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+      <form onSubmit={handleSubmit} className="m-0">
         <label>
           Origen
           <input value={origin} onChange={(e) => setOrigin(e.target.value)} />
@@ -154,43 +160,65 @@ export function CalculatorPage() {
         </fieldset>
 
         {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={calculating || selectedVehicleIds.length === 0}>
-          {calculating ? "Calculando..." : "CALCULAR"}
-        </button>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={calculating || selectedVehicleIds.length === 0}
+          className="self-stretch"
+        >
+          <Calculator className="size-5" aria-hidden="true" />
+          {calculating ? "Calculando..." : "Calcular"}
+        </Button>
       </form>
 
-      {result && (
-        <section>
-          <h2>Resultado</h2>
-          <ul>
-            {result.vehicle_results.map((r) => (
-              <li key={r.id}>
-                <strong>{r.vehicle.name}</strong>: ${r.fuel_cost}
-                {r.vehicle.id === result.cheapest_vehicle_id && " 🏆"}
-                {r.consumption_note && (
-                  <>
-                    <br />
-                    <small>{r.consumption_note}</small>
-                  </>
-                )}
-              </li>
-            ))}
+      {result ? (
+        <Card className="flex flex-col gap-4 lg:sticky lg:top-24">
+          <h2 className="m-0">Resultado</h2>
+          <ul className="m-0">
+            {result.vehicle_results.map((r) => {
+              const isCheapest = r.vehicle.id === result.cheapest_vehicle_id;
+              return (
+                <li key={r.id} className={isCheapest ? "border-positive bg-positive-soft" : undefined}>
+                  <span className="flex w-full items-center justify-between gap-3">
+                    <span className="flex items-center gap-2 font-semibold">
+                      {isCheapest && <Trophy className="size-4 text-positive" aria-label="Más económico" />}
+                      {r.vehicle.name}
+                    </span>
+                    <span className="text-lg font-bold tabular-nums">${r.fuel_cost}</span>
+                  </span>
+                  {r.consumption_note && <small className="text-muted">{r.consumption_note}</small>}
+                </li>
+              );
+            })}
           </ul>
           {cheapest && (
-            <p>
-              🏆 {cheapest.vehicle.name} es el más económico. Ahorras $
+            <p className="m-0 rounded-xl bg-positive-soft px-4 py-3 text-positive">
+              <strong>{cheapest.vehicle.name}</strong> es el más económico. Ahorras $
               {result.savings_vs_most_expensive} frente al más caro.
             </p>
           )}
-          <p>Distancia total: {result.total_distance_km} km</p>
-          {result.city_share_percent !== null && (
-            <p>
-              Perfil de uso: {result.city_share_percent} % ciudad /{" "}
-              {100 - result.city_share_percent} % carretera
-            </p>
-          )}
-        </section>
+          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-muted">Distancia total</dt>
+            <dd className="m-0 font-medium">{result.total_distance_km} km</dd>
+            {result.city_share_percent !== null && (
+              <>
+                <dt className="text-muted">Perfil de uso</dt>
+                <dd className="m-0 font-medium">
+                  {result.city_share_percent} % ciudad / {100 - result.city_share_percent} % carretera
+                </dd>
+              </>
+            )}
+          </dl>
+        </Card>
+      ) : (
+        <EmptyState
+          icon={Calculator}
+          title="Aún no hay resultado"
+          description="Completa la distancia, elige al menos un vehículo y presiona Calcular para comparar costos."
+        />
       )}
+      </div>
     </div>
   );
 }

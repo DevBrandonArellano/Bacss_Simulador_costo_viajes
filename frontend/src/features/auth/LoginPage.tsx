@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getErrorMessage } from "../../api/errors";
+import { Button } from "../../components/ui/Button";
 import { useAuth } from "./AuthContext";
+import { AuthShell } from "./AuthShell";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -27,25 +29,42 @@ export function LoginPage() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1>Iniciar sesión</h1>
-      <label>
-        Usuario
-        <input value={username} onChange={(e) => setUsername(e.target.value)} required />
-      </label>
-      <label>
-        Contraseña
+    <AuthShell
+      footer={
+        <>
+          ¿No tienes cuenta?{" "}
+          <Link to="/register" className="font-semibold">
+            Crear cuenta
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+        <h1 className="mb-2 text-2xl font-bold">Iniciar sesión</h1>
+        {error && <p role="alert">{error}</p>}
+        <label htmlFor="username">Usuario</label>
         <input
+          id="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+          autoComplete="username"
+        />
+        <label htmlFor="password" className="mt-2">
+          Contraseña
+        </label>
+        <input
+          id="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          autoComplete="current-password"
         />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={submitting}>
-        {submitting ? "Ingresando..." : "Ingresar"}
-      </button>
-    </form>
+        <Button type="submit" variant="primary" size="lg" disabled={submitting} className="mt-4">
+          {submitting ? "Ingresando..." : "Ingresar"}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }
