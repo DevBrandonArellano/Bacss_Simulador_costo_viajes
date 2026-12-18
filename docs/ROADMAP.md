@@ -290,7 +290,7 @@ El **MVP definido en la sección 97 del documento ya está construido y funciona
 
 ### Pasos de integración de la Fase 25
 
-- Revisar y fusionar la rama `fase25-comparador-perfil-uso` en `main` (no se ha hecho push ni merge).
+- Rama `fase25-comparador-perfil-uso` fusionada en `main` el 2026-12-18 (suite 196/196 en Postgres tras la fusión). Falta hacer push a `origin`.
 
 Cada fase de esta lista se trabajará como un plan independiente (spec + tareas TDD paso a paso) cuando la abordemos, siguiendo el principio de la sección 99 del documento original: una fase a la vez, con tests, sin avanzar si hay errores.
 
