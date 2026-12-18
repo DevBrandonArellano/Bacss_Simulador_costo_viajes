@@ -113,3 +113,16 @@ def test_incompatible_energy_units_raise_validation_error(vehicle):
     with pytest.raises(ValidationError) as exc:
         resolve_consumption(vehicle, {}, 30)
     assert "incompatibles" in str(exc.value.detail)
+
+
+def test_profile_falls_back_to_other_scenario_as_last_resort(vehicle):
+    _reading(vehicle, "urban", "10")
+    source, value, unit, note = resolve_consumption(vehicle, {}, 30)
+    assert value == Decimal("10.0000")
+    assert note == "Usó consumo urbano en lugar de carretera"
+
+
+def test_profile_falls_back_to_highway_for_city_part(vehicle):
+    _reading(vehicle, "highway", "16")
+    source, value, unit, note = resolve_consumption(vehicle, {}, 100)
+    assert (value, note) == (Decimal("16"), "Usó consumo de carretera en lugar de urbano")

@@ -23,6 +23,12 @@ _SCENARIO_LABELS = {
 _FALLBACK_LABELS = {
     VehicleConsumption.Scenario.MIXED: "mixto",
     "": "general",
+    VehicleConsumption.Scenario.URBAN: "urbano",
+    VehicleConsumption.Scenario.HIGHWAY: "de carretera",
+}
+_OTHER_SCENARIO = {
+    VehicleConsumption.Scenario.URBAN: VehicleConsumption.Scenario.HIGHWAY,
+    VehicleConsumption.Scenario.HIGHWAY: VehicleConsumption.Scenario.URBAN,
 }
 
 
@@ -64,8 +70,12 @@ def _resolve_with_profile(vehicle: Vehicle, source: str, city_share_percent: int
     readings = {}
     notes = []
     for scenario in needed:
+        # Último recurso: el otro escenario. Solo se falla si la fuente no
+        # tiene ningún consumo (spec Fase 25: no romper la comparación).
         reading, found = _first_reading(
-            vehicle, source, [scenario, VehicleConsumption.Scenario.MIXED, ""]
+            vehicle,
+            source,
+            [scenario, VehicleConsumption.Scenario.MIXED, "", _OTHER_SCENARIO[scenario]],
         )
         if reading is None:
             raise _missing_consumption_error(vehicle, source)

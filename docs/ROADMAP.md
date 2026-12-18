@@ -336,7 +336,7 @@ lugar de carretera"). El consumo custom nunca se pondera. `duplicate` conserva e
 CSV/Excel suma la columna "% ciudad". Frontend: casilla + deslizador "Perfil de uso" en la calculadora,
 notas en resultados, perfil en la lista de viajes. Migración aditiva `trips/0003`.
 
-Tests: 194 en total con SQLite, 193 pasan; la única falla sigue siendo la preexistente de
+Tests: 196 en total con SQLite, 195 pasan; la única falla sigue siendo la preexistente de
 `maintenance`. `tsc -b`/`oxlint`/`vite build` limpios. Verificado a mano en el navegador
 (100 km, 30 % ciudad, 10/16 km/L, $2,80 → $20,65).
 

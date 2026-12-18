@@ -75,7 +75,13 @@ def test_profile_changes_ranking(authed_client, user, gasoline):
 def test_fallback_note_is_returned(authed_client, user, gasoline):
     corolla = _vehicle(user, gasoline, "Corolla", urban="10")
     response = _post(authed_client, [corolla], city_share_percent=30)
-    assert response.status_code == 400  # sin carretera, sin mixto, sin general
+    # Sin carretera, mixto ni general: se usa el urbano para todo y se avisa,
+    # en vez de romper toda la comparación (solo se falla si la fuente no
+    # tiene ningún consumo).
+    assert response.status_code == 201, response.data
+    result = response.data["vehicle_results"][0]
+    assert result["consumption_value"] == "10.0000"
+    assert result["consumption_note"] == "Usó consumo urbano en lugar de carretera"
 
     VehicleConsumption.objects.create(
         vehicle=corolla, source="official", scenario="mixed", unit="km_per_liter", value="12"

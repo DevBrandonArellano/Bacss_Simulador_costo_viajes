@@ -15,8 +15,8 @@ que el resultado depende del orden de carga de datos.
 - El usuario indica, por viaje, un **perfil de uso** como reparto `% ciudad / % carretera`.
 - Cada vehículo se calcula con sus consumos urbano y de carretera (de la fuente elegida),
   **ponderados por distancia**: `combustible = km_ciudad / rendimiento_urbano + km_carretera / rendimiento_carretera`.
-- Si falta el consumo de un escenario, se usa como respaldo el Mixto y luego el sin
-  escenario, y el resultado **lo informa** ("usó consumo mixto (falta urbano)"). No da error
+- Si falta el consumo de un escenario, se usa como respaldo el Mixto, luego el sin
+  escenario y por último el del otro escenario, y el resultado **lo informa** ("Usó consumo mixto en lugar de carretera"). No da error
   salvo que no exista ningún consumo de esa fuente (igual que hoy).
 - El viaje guardado conserva el perfil usado y el consumo efectivamente aplicado (snapshot,
   sección 11): el costo histórico nunca cambia.
