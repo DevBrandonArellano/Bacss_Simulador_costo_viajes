@@ -256,6 +256,51 @@ lint (no se validó visualmente en un navegador real — la extensión de Chrome
 (ya era así antes de esta fase, no es parte de lo pedido). El proveedor real de rutas (Fase 24) y el
 comparador avanzado (Fase 25) siguen sin iniciar.
 
+### Sesión 2026-09-08 — Validación en navegador + auditoría de configuración/prácticas
+
+Sesión externa al roadmap de fases: primero una validación en Chrome real
+("puntos de mejora para navegadores actuales" — funcional, responsive,
+rendimiento, accesibilidad) y después una auditoría de configuración y
+malas prácticas de desarrollo, con corrección inmediata de lo confirmado.
+
+**Bug real encontrado en el navegador (backend caído, como está en este
+entorno):** la ruta raíz (`/`) se quedaba atascada indefinidamente en
+"Cargando..." en vez de caer a `/login`. Causa: `AuthContext.tsx` llamaba
+`fetchCsrfCookie()` sin su propio try/catch — si tira (502, conexión
+rechazada), el resto del `useEffect` nunca corre y `loading` no pasa nunca a
+`false`. **Corregido**: `fetchCsrfCookie()` ahora tiene su propio try/catch;
+si falla, sigue igual hacia `fetchCurrentUser()` (que también falla) y
+termina en `/login` como debería. Verificado en vivo con el backend caído:
+ahora sí redirige.
+
+**Auditoría de configuración — hallazgos y correcciones:**
+1. `backend/config/settings.py:20` — `DEBUG` tenía default inseguro
+   (`True`), y además el schema de `environ.Env()` registraba la key
+   `"DEBUG"` mientras el código leía `"DJANGO_DEBUG"` — el cast a booleano
+   nunca se aplicaba a esa variable. Corregido: `env.bool("DJANGO_DEBUG",
+   default=False)` con el schema alineado. No afecta el `.env` real de
+   desarrollo (ya tiene `DJANGO_DEBUG=True` explícito).
+2. `nginx/nginx.conf` — el proxy público (único servicio con `depends_on` en
+   el compose) no agregaba headers de seguridad. Agregados
+   `X-Frame-Options`, `X-Content-Type-Options` y `Strict-Transport-Security`
+   (este último sin efecto hasta que haya TLS delante, pero ya queda listo).
+3. 7 comentarios en inglés traducidos al español (`settings.py` x4,
+   `frontend/src/api/client.ts` x2, `VehiclesPage.tsx` x1) — el resto del
+   proyecto ya estaba consistentemente en español.
+
+**Verificado:** `DATABASE_URL="sqlite:///:memory:" pytest` → 156 passed, 1
+failed (la misma falla preexistente de `maintenance`, sin relación con estos
+cambios). `manage.py check` sin errores. Frontend: `npx tsc -b` limpio,
+`npx oxlint` sin warnings nuevos. `nginx.conf` **no** se pudo validar en
+vivo (Docker/WSL sigue sin disponibilidad en esta máquina, mismo bloqueador
+documentado arriba) — la sintaxis se revisó a mano, es la forma estándar de
+`add_header`, pero queda pendiente un `nginx -t` real la próxima vez que
+Docker esté disponible.
+
+**Fuera de alcance de esta sesión:** no se tocó nada de las fases 24, 25,
+28, 29, 30 ni se agregó CI (sigue sin `.github/workflows/`, a diferencia de
+los otros tres proyectos del portafolio).
+
 ## Lectura del estado
 
 El **MVP definido en la sección 97 del documento ya está construido y funcional**: usuarios, vehículos, combustibles, viajes, calculadora, comparador, dashboard, gráficos e historial. Todo lo de la tabla de fases 1-23, 26 y 27 (proyección, punto de equilibrio, peajes/parqueadero, mantenimiento, costo/km, TCO, escenarios, vehículos eléctricos/híbridos) está hecho de punta a punta (motor + API + UI).

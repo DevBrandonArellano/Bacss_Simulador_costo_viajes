@@ -91,10 +91,10 @@ export function VehiclesPage() {
             value: consumptionValue,
           });
         } catch (err) {
-          // The vehicle was created successfully; only the consumption
-          // step failed. Report it distinctly instead of implying the
-          // whole vehicle creation failed, and let the user add it later
-          // from "Consumo".
+          // El vehículo se creó correctamente; solo falló el paso de
+          // consumo. Se reporta por separado en vez de sugerir que falló
+          // toda la creación del vehículo, y se deja que el usuario lo
+          // agregue después desde "Consumo".
           setError(
             getErrorMessage(
               err,

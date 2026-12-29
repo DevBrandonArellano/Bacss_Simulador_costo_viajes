@@ -27,6 +27,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - El consumo real calculado automáticamente para un vehículo eléctrico se mostraba en km/L (unidad de
   combustible líquido) en vez de km/kWh — corregido junto con el soporte de vehículos eléctricos/híbridos.
+- **La pantalla de inicio se quedaba cargando para siempre si el backend no respondía** (`AuthContext.tsx`):
+  el usuario no tenía forma de llegar a la pantalla de login salvo escribiendo `/login` a mano. Ahora, si
+  el backend no responde, la app cae correctamente a la pantalla de login.
+- `DEBUG` de Django ahora tiene un valor por defecto seguro (`False`) si se despliega sin configurar la
+  variable de entorno explícitamente — antes el default era `True`, lo que hubiera expuesto información
+  técnica sensible en un despliegue mal configurado.
+- El proxy público (`nginx`) ahora agrega cabeceras de seguridad básicas (`X-Frame-Options`,
+  `X-Content-Type-Options`, `Strict-Transport-Security`) a todas las respuestas.
 
 ### Notas conocidas
 

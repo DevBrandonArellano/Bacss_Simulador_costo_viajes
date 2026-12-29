@@ -12,12 +12,16 @@ import environ
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(
-    DEBUG=(bool, False),
+    DJANGO_DEBUG=(bool, False),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="insecure-dev-key-change-me")
-DEBUG = env("DJANGO_DEBUG", default=True)
+# Default seguro (False): si se despliega sin fijar DJANGO_DEBUG, Django no
+# debe exponer tracebacks completos. env.bool() fuerza el cast a booleano en
+# vez de depender del schema de arriba (antes registraba la key "DEBUG",
+# que no coincide con "DJANGO_DEBUG" y por eso nunca se aplicaba el cast).
+DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 INSTALLED_APPS = [
@@ -78,7 +82,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Section 3/89: PostgreSQL from development onward, configured via env vars.
+# Sección 3/89: PostgreSQL desde el desarrollo en adelante, configurado vía env vars.
 DATABASES = {
     "default": env.db(
         "DATABASE_URL",
@@ -86,9 +90,10 @@ DATABASES = {
     )
 }
 
-# Section 6: custom user model set from project start so preferences
-# (currency, distance/consumption units, timezone, date format) can be
-# attached in FASE 5 without a disruptive AUTH_USER_MODEL migration.
+# Sección 6: modelo de usuario personalizado definido desde el inicio del
+# proyecto para poder agregar preferencias (moneda, unidades de
+# distancia/consumo, zona horaria, formato de fecha) en la FASE 5 sin una
+# migración disruptiva de AUTH_USER_MODEL.
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -108,7 +113,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Section 8: DRF API-only backend consumed by the React/TypeScript SPA.
+# Sección 8: backend DRF de solo API, consumido por el SPA de React/TypeScript.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
@@ -120,8 +125,8 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 25,
 }
 
-# Section 89/decision pendiente: JWT vs session+cookie auth is decided in
-# FASE 5 (Usuarios). SessionAuthentication above is a placeholder.
+# Sección 89/decisión pendiente: JWT vs session+cookie auth se decide en la
+# FASE 5 (Usuarios). SessionAuthentication arriba es un placeholder.
 
 CORS_ALLOWED_ORIGINS = env.list(
     "CORS_ALLOWED_ORIGINS",

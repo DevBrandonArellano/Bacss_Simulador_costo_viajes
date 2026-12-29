@@ -20,7 +20,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      await authApi.fetchCsrfCookie();
+      try {
+        await authApi.fetchCsrfCookie();
+      } catch {
+        // Backend inalcanzable (ej. 502): seguimos igual para no dejar la
+        // pantalla de carga atascada; fetchCurrentUser abajo fallará también
+        // y el usuario terminará redirigido a /login.
+      }
       try {
         const currentUser = await authApi.fetchCurrentUser();
         setUser(currentUser);

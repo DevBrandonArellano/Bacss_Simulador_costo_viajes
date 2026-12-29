@@ -27,18 +27,19 @@ apiClient.interceptors.request.use((config) => {
 
 export const SESSION_EXPIRED_EVENT = "api:session-expired";
 
-// A 401 mid-session means the cookie expired or was revoked server-side —
-// without this, pages just keep showing stale data and every subsequent
-// action silently 401s (ISO 25010 reliability: fault tolerance). Login
-// itself intentionally returns 401 on bad credentials, so we don't want to
-// force a redirect from that specific request.
+// Un 401 a mitad de sesión significa que la cookie expiró o fue revocada del
+// lado del servidor — sin esto, las páginas siguen mostrando datos viejos y
+// cada acción posterior falla en silencio con 401 (fiabilidad ISO 25010:
+// tolerancia a fallos). El login mismo devuelve 401 a propósito con
+// credenciales incorrectas, así que no queremos forzar un redirect desde esa
+// solicitud en particular.
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const url = error.config?.url ?? "";
-    // Both are expected-401 checks (bad login credentials, or the
-    // "am I logged in yet" probe on app boot) rather than a session that
-    // expired mid-use — neither should force a logout/redirect.
+    // Ambos son chequeos de 401 esperado (credenciales de login incorrectas,
+    // o el sondeo "¿ya estoy logueado?" al arrancar la app) y no una sesión
+    // que expiró en uso — ninguno debe forzar un logout/redirect.
     const isExpectedAuthCheck = url.includes("/auth/login/") || url.endsWith("/auth/me/");
     if (error.response?.status === 401 && !isExpectedAuthCheck) {
       window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
